@@ -620,7 +620,6 @@
       <div id="romanceDisplay" style="text-align: left; margin: 32px 0;">
       </div>
       
-      <button class="btn" onclick="nextRomance()">Покажи ещё</button>
 
       <div class="actions" style="margin-top: 24px;">
         <button class="btn" onclick="goTo(10)">Дальше</button>
@@ -731,22 +730,23 @@
 
   var currentRomanceIndex = 0;
 
- function nextRomance() {
+function nextRomance() {
     var display = document.getElementById('romanceDisplay');
     if (!display) return;
     
     display.innerHTML = '';
-    
-    var shuffled = romanceData.slice().sort(function() { return 0.5 - Math.random(); });
-    var selected = shuffled.slice(0, 3);
 
-    selected.forEach(function(text) {
+    romanceData.forEach(function(text) {
       var card = document.createElement('div');
       card.className = 'romance-card';
+      // Делаем так, чтобы они появлялись по очереди
+      card.style.opacity = '0';
+      card.style.transform = 'translateY(15px)';
+      card.style.transition = 'all 0.5s ease';
       
       var icon = document.createElement('div');
       icon.className = 'icon';
-      icon.innerHTML = '♡'; // Пустое сердечко
+      icon.innerHTML = '♡'; 
       
       var textDiv = document.createElement('div');
       textDiv.className = 'text';
@@ -755,22 +755,13 @@
       card.appendChild(icon);
       card.appendChild(textDiv);
       display.appendChild(card);
+      
+      setTimeout(function() {
+        card.style.opacity = '1';
+        card.style.transform = 'translateY(0)';
+      }, 100); 
     });
   }
-    
-
-    display.innerHTML = '';
-    
-
-    var shuffled = romanceData.slice().sort(function() { return 0.5 - Math.random(); });
-    var selected = shuffled.slice(0, 3);
-
-    selected.forEach(function(text) {
-      var card = document.createElement('div');
-      card.className = 'romance-card';
-      card.innerHTML = '<div class="icon">♡</div><div class="text">' + text + '</div>';
-      display.appendChild(card);
-    });
 
   document.addEventListener('DOMContentLoaded', function() {
     nextRomance();
