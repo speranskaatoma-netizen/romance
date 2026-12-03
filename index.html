@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Карта того, как я влюбляюсь</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,600&family=Inter:wght@300;400;500&family=Caveat:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FBF7F2;
+    --text: #2E2A28;
+    --muted: #6B625C;
+    --accent: #C96F5B;
+    --rose: #D98E8E;
+    --card: #FFFFFF;
+    --shadow: 0 8px 24px rgba(0,0,0,0.06);
+    --shadow-hover: 0 14px 34px rgba(0,0,0,0.10);
+    --radius: 20px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: 17px;
+    line-height: 1.6;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+  .progress {
+    position: fixed; top: 0; left: 0;
+    width: 100%; height: 3px;
+    background: rgba(0,0,0,0.05);
+    z-index: 100;
+  }
+  .progress-fill {
+    height: 100%; width: 12.5%;
+    background: linear-gradient(90deg, var(--rose), var(--accent));
+    transition: width 0.5s ease;
+  }
+  .easter-egg {
+    position: fixed; bottom: 24px; right: 24px;
+    font-size: 22px; color: var(--rose);
+    cursor: pointer; z-index: 200;
+    animation: heartbeat 1.8s ease-in-out infinite;
+    user-select: none;
+  }
+  @keyframes heartbeat {
+    0%, 100% { transform: scale(1); }
+    15% { transform: scale(1.15); }
+    30% { transform: scale(1); }
+    45% { transform: scale(1.1); }
+  }
+  .egg-modal {
+    position: fixed; inset: 0;
+    background: rgba(46,42,40,0.55);
+    display: none;
+    align-items: center; justify-content: center;
+    padding: 24px; z-index: 300;
+  }
+  .egg-modal.open { display: flex; }
+  .egg-modal-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 32px 28px;
+    max-width: 380px;
+    text-align: center;
+    box-shadow: var(--shadow-hover);
+  }
+  .egg-modal-card p {
+    font-family: 'Caveat', cursive;
+    font-size: 24px;
+    line-height: 1.4;
+    color: var(--text);
+  }
+  .screen {
+    display: none;
+    min-height: 100vh;
+    padding: 72px 24px 100px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    max-width: 760px;
+    margin: 0 auto;
+  }
+  .screen.active { display: flex; }
+  .inner { width: 100%; }
+  h1, h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+  }
+  h1 { font-size: 52px; margin-bottom: 24px; }
+  h2 { font-size: 38px; margin-bottom: 20px; }
+  h1 em, h2 em { font-style: italic; color: var(--accent); font-weight: 400; }
+  p { margin-bottom: 16px; color: var(--text); }
+  .lead { font-size: 18px; color: var(--muted); }
+  .muted { color: var(--muted); }
+  .center { text-align: center; }
+  .media {
+    width: 100%;
+    max-width: 420px;
+    margin: 24px auto;
+    min-height: 280px;
+    border-radius: var(--radius);
+    background: linear-gradient(135deg, #F5E9E2 0%, #EADDD3 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 52px;
+    color: var(--rose);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .media img, .media video {
+    width: 100%; height: 100%;
+    object-fit: cover; display: block;
+  }
+  .btn {
+    display: inline-block;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    padding: 16px 32px;
+    border-radius: 999px;
+    font-family: 'Inter', sans-serif;
+    font-size: 16px;
+    font-weight: 500;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    box-shadow: 0 6px 18px rgba(201,111,91,0.30);
+    margin-top: 24px;
+  }
+  .btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px rgba(201,111,91,0.40);
+  }
+  .btn-ghost {
+    background: transparent;
+    color: var(--muted);
+    box-shadow: none;
+    padding: 12px 20px;
+    font-size: 14px;
+    margin-top: 12px;
+  }
+  .actions {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-top: 16px;
+    width: 100%;
+  }
+  .timeline {
+    position: relative;
+    padding-left: 32px;
+    margin: 24px 0;
+  }
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 11px; top: 12px; bottom: 12px;
+    width: 2px;
+    background: linear-gradient(to bottom, var(--rose), #ccc);
+    border-radius: 2px;
+  }
+  .tl-item {
+    position: relative;
+    margin-bottom: 22px;
+    font-size: 17px;
+  }
+  .tl-item::before {
+    content: '';
+    position: absolute;
+    left: -27px; top: 10px;
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    background: var(--card);
+    border: 2px solid var(--rose);
+  }
+  .tl-item:last-child { color: var(--muted); font-style: italic; }
+  .cards {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+    margin: 24px 0;
+  }
+  .flip-card {
+    height: 160px;
+    cursor: pointer;
+    position: relative;
+    perspective: 1200px;
+  }
+  .flip-inner {
+    position: relative;
+    width: 100%; height: 100%;
+    transition: transform 0.7s cubic-bezier(0.4, 0.2, 0.2, 1);
+    transform-style: preserve-3d;
+  }
+  .flip-card.flipped .flip-inner {
+    transform: rotateY(180deg);
+  }
+  .flip-face {
+    position: absolute; inset: 0;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    border-radius: var(--radius);
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    background: var(--card);
+    box-shadow: var(--shadow);
+  }
+  .flip-front {
+    font-size: 17px;
+    font-weight: 500;
+    line-height: 1.4;
+  }
+  .flip-back {
+    transform: rotateY(180deg);
+    background: linear-gradient(135deg, #FBEEE6, #F5DED0);
+    font-family: 'Caveat', cursive;
+    font-size: 22px;
+    line-height: 1.3;
+    color: var(--text);
+  }
+  .date-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+    margin: 20px 0;
+  }
+  .date-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 20px 22px;
+    box-shadow: var(--shadow);
+    cursor: pointer;
+    transition: all 0.3s;
+    border: 2px solid transparent;
+  }
+  .date-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--rose);
+  }
+  .date-card strong {
+    display: block;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px;
+    margin-bottom: 6px;
+    color: var(--text);
+    font-weight: 600;
+  }
+  .date-card span { font-size: 15px; color: var(--muted); }
+  .date-result {
+    display: none;
+    background: linear-gradient(135deg, #FBEEE6, #F1D9CD);
+    border-radius: var(--radius);
+    padding: 28px 24px;
+    text-align: center;
+    margin: 20px 0;
+  }
+  .date-result.show { display: block; }
+  .date-result h3 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 26px;
+    margin-bottom: 10px;
+  }
+  .date-result p {
+    font-family: 'Caveat', cursive;
+    font-size: 21px;
+    color: var(--accent);
+  }
+  .moods {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+    margin: 20px 0;
+  }
+  .mood-btn {
+    background: var(--card);
+    border: 2px solid transparent;
+    padding: 12px 20px;
+    border-radius: 999px;
+    font-family: 'Inter', sans-serif;
+    font-size: 15px;
+    color: var(--text);
+    cursor: pointer;
+    box-shadow: var(--shadow);
+    transition: all 0.25s;
+  }
+  .mood-btn.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+  .mood-result {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 24px;
+    margin-top: 20px;
+    box-shadow: var(--shadow);
+    min-height: 110px;
+    font-size: 17px;
+    line-height: 1.55;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+  .mood-result.filled {
+    background: linear-gradient(135deg, #FFF9F4, #FBEEE6);
+    text-align: left;
+    display: block;
+    padding: 26px;
+  }
+  .final-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-top: 32px;
+    width: 100%;
+    max-width: 340px;
+    margin-left: auto;
+    margin-right: auto;
+}
+  .final-actions .btn { margin-top: 0; }
+  @media (min-width: 640px) {
+    .cards { grid-template-columns: 1fr 1fr; }
+    .date-grid { grid-template-columns: 1fr 1fr; }
+  }
+  .serious-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow);
+    cursor: pointer;
+    border-left: 4px solid var(--accent);
+    transition: all 0.3s;
+  }
+  .serious-card:hover { transform: translateX(4px); }
+  .serious-card .q {
+    font-weight: 500;
+    font-size: 17px;
+  }
+  .serious-card .a {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.4s ease;
+    color: var(--muted);
+    font-size: 15px;
+    margin-top: 0;
+  }
+  .serious-card.open .a {
+    max-height: 200px;
+    margin-top: 12px;
+  }
+  @media (max-width: 480px) {
+    .screen { padding: 60px 18px 90px; }
+    body { font-size: 16px; }
+    h1 { font-size: 38px; }
+    h2 { font-size: 30px; }
+  }
+  /* Стили для карточек "Романтика" */
+  #romanceDisplay {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin: 32px 0;
+    width: 100%;
+  }
+  .romance-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 18px 24px;
+    box-shadow: var(--shadow);
+    font-size: 17px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    border-left: 4px solid var(--rose); /* Добавили аккуратную полоску слева */
+    transition: transform 0.3s;
+  }
+  .romance-card:hover {
+    transform: translateX(4px); /* Легкая анимация при наведении */
+  }
+  .romance-card .icon {
+    font-size: 20px;
+    color: var(--accent);
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .romance-card .text {
+    flex: 1;
+    line-height: 1.5;
+    color: var(--text);
+  }
+</style>
+</head>
+<body>
+
+<div class="progress"><div class="progress-fill" id="progressFill"></div></div>
+
+<div class="easter-egg" onclick="openEgg()" title="...">&#9829;</div>
+<div class="egg-modal" id="eggModal" onclick="if(event.target===this)closeEgg()">
+  <div class="egg-modal-card">
+    <p>Ты нашёл секрет.<br><br>Я люблю, когда мне приносят кофе без просьбы. И когда обнимают сзади, пока я готовлю. Просто на будущее.</p>
+    <button class="btn btn-ghost" onclick="closeEgg()">закрыть</button>
+  </div>
+</div>
+
+<main>
+
+  <section class="screen active" data-screen="1">
+    <div class="inner center">
+      <div class="media"><img src="1.jpg" alt="Картинка"></div>
+      <h1>Это <em>важно</em>.</h1>
+      <p class="lead"> Я долго думала, как сказать тебе всё это вслух, и решила, что так будет проще и чуть красивее.</p>
+      <p class="lead"> Это карта того, как я влюбляюсь. Мне кажется, мы её случайно потеряли где-то в первые две недели. Я предлагаю найти её заново.</p>
+      <p class="muted">Тут недолго. Нажимай.</p>
+      <div class="actions">
+        <button class="btn" onclick="goTo(2)">Начать</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen" data-screen="2">
+    <div class="inner">
+      <h2>Как мы начались — <em>и куда пропали бабочки</em></h2>
+      <div class="timeline">
+        <div class="tl-item">Мы познакомились. Было волнительно.</div>
+        <div class="tl-item">Было первое свиданий. Я очень переживала.</div>
+        <div class="tl-item">Потом я приехала к тебе. Ты предложил стать твоей дамой.</div>
+        <div class="tl-item">Потом я начала готовить, пока ты занимаешься своими делами.</div>
+        <div class="tl-item">Потом мы стали смотреть кино, а ты параллельно что-то делать.</div>
+        <div class="tl-item">Потом переписка стала не такой волнительной.</div>
+        <div class="tl-item">А я всё ещё жду влюблённости.</div>
+      </div>
+      <p>Я не против быта, мне это правда не сложно. Но обычно люди сначала влюбляются, а потом погружаются в быт. У нас получилось наоборот. И я хочу вернуть хотя бы начало. Я нуждаюсь в романтике. Я хочу узнать больше о тебе.</p>
+      <div class="actions">
+        <button class="btn" onclick="goTo(3)">А ты как считаешь?</button>
+        <button class="btn btn-ghost" onclick="goTo(1)">назад</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen" data-screen="3">
+    <div class="inner">
+      <h2>Не претензии. <em>Просто желания.</em></h2>
+      <p class="muted">Нажми на карточку → как это выглядит в жизни.</p>
+      <div class="cards">
+        <div class="flip-card" onclick="toggleFlip(this)">
+          <div class="flip-inner">
+            <div class="flip-face flip-front">Хочу, чтобы мы проводили время вместе, когда я у тебя дома.</div>
+            <div class="flip-face flip-back">Не уходи в другую комнату, побудь рядом, даже если я что-то готовлю. Мне важно ощущать твоё присутствие.</div>
+          </div>
+        </div>
+        <div class="flip-card" onclick="toggleFlip(this)">
+          <div class="flip-inner">
+            <div class="flip-face flip-front">Хочу свидание, на которое ты меня позовёшь. ВДВОЕМ. </div>
+            <div class="flip-face flip-back">«В пятницу идём туда-то. Надень что-нибудь красивое».</div>
+          </div>
+        </div>
+        <div class="flip-card" onclick="toggleFlip(this)">
+          <div class="flip-inner">
+            <div class="flip-face flip-front">Хочу, чтобы, когда мы смотрим кино, ты смотрел кино.</div>
+            <div class="flip-face flip-back">Телефон в другой комнате. Второй монитор выключен. Только мы.</div>
+          </div>
+        </div>
+        <div class="flip-card" onclick="toggleFlip(this)">
+          <div class="flip-inner">
+        <div class="flip-face flip-front">Хочу флирт в переписке. Даже тупой. Даже днём.</div>
+            <div class="flip-face flip-back">«Ты сегодня красивая. Впрочем, как всегда.».</div>
+          </div>
+        </div> 
+        <div class="flip-card" onclick="toggleFlip(this)">
+          <div class="flip-inner">
+            <div class="flip-face flip-front">Хочу чувствовать, что ты выбрал меня.</div>
+            <div class="flip-face flip-back">Не «потому что так вышло», а «потому что это ты».</div>
+          </div>
+        </div>
+        <div class="flip-card" onclick="toggleFlip(this)">
+          <div class="flip-inner">
+        <div class="flip-face flip-front">Хочу больше общения. Хочу найти общие интересы.</div>
+            <div class="flip-face flip-back">Что ты любишь? А что терпеть не можешь?</div>
+          </div>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn" onclick="goTo(4)">Дальше</button>
+        <button class="btn btn-ghost" onclick="goTo(2)">назад</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen" data-screen="4">
+    <div class="inner center">
+    <div class="media"><img src="2.gif" alt="Картинка"></div>
+      <h2>Мы пропустили <em>этап</em></h2>
+      <p class="lead">Обычно люди сначала влюбляются, бегают друг за другом, скучают, пишут ночью, придумывают свидания. И только потом начинается быт.</p>
+      <p class="lead">У нас быт случился первым. И я не против. Правда.</p>
+      <p class="lead">Но я хочу, чтобы за мной поухаживали. Не потому что я этого требую. А потому что мне этого не хватает. Мне хочется чувствовать себя девушкой, которую добиваются, а не человеком, который просто приезжает и готовит.</p>
+      <div class="actions">
+        <button class="btn" onclick="goTo(5)">Давай вернем искорку</button>
+        <button class="btn btn-ghost" onclick="goTo(3)">назад</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen" data-screen="5">
+    <div class="inner">
+      <h2>Позови меня <em>на свидание</em></h2>
+      <p class="muted">Нажми на карточку</p>
+      <div class="date-grid">
+        <div class="date-card" data-date="|Оба оставляем телефоны. Завариваем какао/глинтвейн, включаем гирлянду и просто разговариваем." onclick="pickDate(this)">
+          <strong>Вечер без телефонов</strong>
+          <span>Плед, какао, свет гирлянды и никаких экранов. Только мы.</span>
+        </div>
+        <div class="date-card" data-date="|Ты выбираешь место, время и что мы делаем. Я просто прихожу красивая." onclick="pickDate(this)">
+          <strong>Всё на тебе</strong>
+          <span>Я просто прихожу красивая.</span>
+        </div>
+        <div class="date-card" data-date="|Ты говоришь только «надень удобное» или «надень красивое»" onclick="pickDate(this)">
+          <strong>Сюрприз</strong>
+          <span>Только дресс-код. Остальное тайна.</span>
+        </div>
+        <div class="date-card" data-date="|Давай приготовим что-нибудь вместе. Порисуем смешные портреты друг друга. Полепим фигурки из пластелина. Поиграем в настольные игры." onclick="pickDate(this)">
+          <strong>Домашнее свидание</strong>
+          <span>Будем дурачиться и смеяться.</span>
+        </div>
+        <div class="date-card" data-date="|Не спонтанное решение сходить куда-то, а сообщением. С датой. Красиво." onclick="pickDate(this)">
+          <strong>Пригласи письмом</strong>
+          <span>Красиво. С датой. Официально.</span>
+        </div>
+      </div>
+      <div class="date-result" id="dateResult">
+        <h3 id="dateResultTitle"></h3>
+        <p id="dateResultDesc"></p>
+      </div>
+      <div class="actions">
+        <button class="btn" onclick="goTo(6)">Дальше</button>
+        <button class="btn btn-ghost" onclick="goTo(4)">назад</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen" data-screen="6">
+    <div class="inner center">
+      <h2>Что заставляет меня чувствовать те самые <em>бабочки</em></h2>
+      <p class="lead">Я не всегда говорю прямо, но есть вещи, которые заставляют меня чувствовать себя особенной рядом с тобой </p>
+      <div class="moods">
+        <button class="mood-btn" data-mood="Напиши мне что-то приятное прямо сейчас. Просто скажи, что думаешь обо мне. Без повода." onclick="pickMood(this)">Нежность</button>
+    <button class="mood-btn" data-mood="Задай мне вопрос, на который нет ответа «да/нет». Спроси о моих мечтах или страхах. Мне важно чувствовать интерес к моему внутреннему миру." onclick="pickMood(this)">Разговоры</button>
+        <button class="mood-btn" data-mood="Очень приятно, когда ты касаешься меня без повода, держишь за руку или просто обнимаешь." onclick="pickMood(this)">Прикосновения</button>
+        <button class="mood-btn" data-mood="Просто скажи мне: «Ты красивая». Можно без повода, просто когда я дома или что-то делаю." onclick="pickMood(this)">Комплименты</button>
+        <button class="mood-btn" data-mood="Я таю, если ты берешь инициативу на себя. Это дает понять что тебе не всё равно." onclick="pickMood(this)">Инициатива</button>
+      </div>
+      <div class="mood-result" id="moodResult">Коснись карточки.</div>
+      <div class="actions">
+        <button class="btn" onclick="goTo(7)">Дальше</button>
+        <button class="btn btn-ghost" onclick="goTo(5)">назад</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen" data-screen="7">
+    <div class="inner center">
+      <div class="media"><img src="3.jpg" alt="Картинка"></div>
+      <h2>Одна важная <em>вещь</em></h2>
+      <p class="lead">Я знаю, что ты недавно расстался, но хочу уточнить. Я совершенно другой человек.</p>
+      <p class="lead">Я прошу тебя: не путать меня с ней. Не переносить на меня старые обиды и старые привычки. Не относиться ко мне как к человеку, который «уже есть» и никуда не денется.</p>
+      <p class="lead">Если тебе нужно время просто скажи мне. Я пойму. Правда.</p>
+      <p class="lead"><strong>Но я не хочу быть человеком, который просто занимает чьё-то место. Я хочу быть человеком, которого выбрали. Заново. Осознанно. Сейчас.</strong></p>
+      <p class="muted">Это, наверное, самое главное, что я хотела сказать.</p>
+      <div class="actions">
+        <button class="btn" onclick="goTo(8)">Дальше</button>
+        <button class="btn btn-ghost" onclick="goTo(6)">назад</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen" data-screen="8">
+    <div class="inner">
+      <h2>Не всё можно <em>перевести в шутку</em></h2>
+      <p class="lead">Я люблю шутить и ценю юмор. Правда. Но есть моменты, когда мне нужна не шутка, а серьёзность.</p>
+      <p class="muted" style="margin-bottom: 24px;">Нажми на карточку.</p>
+      
+      <div class="serious-card" onclick="toggleSerious(this)">
+        <div class="q">Когда я говрорю или спрашиваю о чувствах.</div>
+        <div class="a">Мне важно слышать искренность.</div>
+      </div>
+
+      <div class="serious-card" onclick="toggleSerious(this)">
+        <div class="q">Когда я говорю о том, что мне неприятно.</div>
+        <div class="a">Мне важно знать, что меня слышат.</div>
+      </div>
+
+      <div class="serious-card" onclick="toggleSerious(this)">
+        <div class="q">Когда мне обидно.</div>
+        <div class="a">Мне важно, что мои чувства ценят.</div>
+      </div>
+
+      <div class="actions">
+        <button class="btn" onclick="goTo(9)">Дальше</button>
+        <button class="btn btn-ghost" onclick="goTo(7)">назад</button>
+      </div>
+    </div>
+  </section>
+  <section class="screen" data-screen="9">
+    <div class="inner center">
+      <h2>Какая бывает <em>романтика</em></h2>
+      <p class="lead">Это не список «купи это». Это примеры того, как романтика может выглядеть в жизни.</p>
+      
+      <div id="romanceDisplay" style="text-align: left; margin: 32px 0;">
+      </div>
+      
+      <button class="btn" onclick="nextRomance()">Покажи ещё</button>
+
+      <div class="actions" style="margin-top: 24px;">
+        <button class="btn" onclick="goTo(10)">Дальше</button>
+        <button class="btn btn-ghost" onclick="goTo(8)">назад</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen" data-screen="10">
+    <div class="inner center">
+    <div class="media"><img src="4.gif" alt="Картинка"></div>
+      <h2>Ты дошёл <em>до конца</em></h2>
+      <p class="lead">Спасибо, что прочитал, я ценю это.</p>
+      <p class="lead">Теперь у тебя есть выбор: закрыть сайт и сделать вид, что ничего не было. Или добавить немного искорки в наши отшения.</p>
+      <p class="lead">Я буду очень рада второму.</p>
+      <div class="final-actions">
+       <button class="btn" id="callDateBtn" onclick="showDateMessage()">Согласен</button>
+        <button class="btn btn-ghost" onclick="ghostFinal(this)">Я подумаю</button>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+  console.log('SCRIPT STARTED');
+
+  window.onerror = function(msg, url, line) {
+    console.error('ОШИБКА на строке ' + line + ': ' + msg);
+  };
+
+  function goTo(num) {
+    console.log('goTo(' + num + ')');
+    var screens = document.querySelectorAll('.screen');
+    for (var i = 0; i < screens.length; i++) {
+      screens[i].classList.remove('active');
+    }
+    var target = document.querySelector('.screen[data-screen="' + num + '"]');
+    if (target) {
+      target.classList.add('active');
+      window.scrollTo(0, 0);
+      var pf = document.getElementById('progressFill');
+      if (pf) pf.style.width = (num / 8 * 100) + '%';
+    } else {
+      console.error('Screen ' + num + ' не найден');
+    }
+  }
+
+  function toggleFlip(el) {
+    el.classList.toggle('flipped');
+  }
+
+  function pickDate(el) {
+    var parts = el.getAttribute('data-date').split('|');
+    var titleEl = document.getElementById('dateResultTitle');
+    var descEl = document.getElementById('dateResultDesc');
+    var box = document.getElementById('dateResult');
+    if (titleEl) titleEl.textContent = parts[0];
+    if (descEl) descEl.textContent = parts[1];
+    if (box) box.classList.add('show');
+  }
+
+  function pickMood(el) {
+    var btns = document.querySelectorAll('.mood-btn');
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].classList.remove('active');
+    }
+    el.classList.add('active');
+    var result = document.getElementById('moodResult');
+    if (result) {
+      result.textContent = el.getAttribute('data-mood');
+      result.classList.add('filled');
+    }
+  }
+
+  function openEgg() {
+    var m = document.getElementById('eggModal');
+    if (m) m.classList.add('open');
+  }
+
+  function closeEgg() {
+    var m = document.getElementById('eggModal');
+    if (m) m.classList.remove('open');
+  }
+
+  function ghostFinal(el) {
+    el.textContent = 'Хорошо. Я никуда не тороплюсь. Но и ждать вечно не буду.';
+    el.disabled = true;
+  }
+
+  console.log('ALL FUNCTIONS DEFINED');
+  function toggleSerious(el) {
+    el.classList.toggle('open');
+  }
+
+  var romanceData = [
+    "Записать голосовое сообщение, где ты просто говоришь, что скучаешь.",
+    "Купить шоколадку без повода. Просто так, по дороге домой.",
+    "Написать в середине дня: «Я сейчас подумал о тебе и улыбнулся».",
+    "Обнять сзади, пока я стою на кухне и что-то делаю.",
+    "Оставить милую записку.",
+    "Неожиданно сказать комплимент.",
+    "Поделиться со мной своими мыслями/эмоциями/переживаниями.",
+    "Позвонить просто так, чтобы услышать твой голос.",
+    "Прислать милую картинку/видео со словами «Это ты».",
+    "Спонтанная прогулка."
+  ];
+
+  var currentRomanceIndex = 0;
+
+ function nextRomance() {
+    var display = document.getElementById('romanceDisplay');
+    if (!display) return;
+    
+    display.innerHTML = '';
+    
+    var shuffled = romanceData.slice().sort(function() { return 0.5 - Math.random(); });
+    var selected = shuffled.slice(0, 3);
+
+    selected.forEach(function(text) {
+      var card = document.createElement('div');
+      card.className = 'romance-card';
+      
+      var icon = document.createElement('div');
+      icon.className = 'icon';
+      icon.innerHTML = '♡'; // Пустое сердечко
+      
+      var textDiv = document.createElement('div');
+      textDiv.className = 'text';
+      textDiv.textContent = text;
+      
+      card.appendChild(icon);
+      card.appendChild(textDiv);
+      display.appendChild(card);
+    });
+  }
+    
+
+    display.innerHTML = '';
+    
+
+    var shuffled = romanceData.slice().sort(function() { return 0.5 - Math.random(); });
+    var selected = shuffled.slice(0, 3);
+
+    selected.forEach(function(text) {
+      var card = document.createElement('div');
+      card.className = 'romance-card';
+      card.innerHTML = '<div class="icon">♡</div><div class="text">' + text + '</div>';
+      display.appendChild(card);
+    });
+
+  document.addEventListener('DOMContentLoaded', function() {
+    nextRomance();
+  });
+  function showDateMessage() {
+  var btn = document.getElementById('callDateBtn');
+  btn.innerHTML = "❤️";
+  btn.style.background = "var(--sage)";
+  btn.style.pointerEvents = "none";
+  miniConfetti();
+}
+</script>
+</body>
+</html>
